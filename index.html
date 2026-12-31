@@ -5,51 +5,460 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nand Digital</title>
+    <meta name="description" content="NAND: engineering and consulting in developer tooling, applied cryptography, software and hardware. Ghent, Belgium or remote.">
+    <link rel="icon" href="favicon.svg">
     <style>
+        :root {
+            --signal: #0b7a63;
+            --ink: #222;
+        }
+
         body {
             margin: 0;
-            padding: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             min-height: 100vh;
-            font-family: sans-serif;
+            font-family: Helvetica, Arial, sans-serif;
             color: #333;
             text-align: center;
             background-color: #f4f4f4;
         }
 
-        footer {
-            margin-top: auto;
+        main {
+            margin: auto;
             padding: 1em 0;
-            font-size: 0.8rem;
+            width: min(100% - 2em, 32rem);
+            box-sizing: border-box;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .line {
+            fill: none;
+            stroke: var(--ink);
+            stroke-width: 2;
+        }
+
+        /* The coloured signal is drawn over each wire and slides along it. */
+        .signal {
+            fill: none;
+            stroke: var(--signal);
+            stroke-width: 4;
+            stroke-dasharray: 1 2;
+            stroke-dashoffset: 1.1;
+            transition: stroke-dashoffset .25s ease-out var(--delay);
+            animation: travel .3s ease-out var(--delay) backwards;
+        }
+
+        .on .signal {
+            stroke-dashoffset: 0;
+        }
+
+        .node {
+            fill: #fff;
+            stroke: var(--ink);
+            stroke-width: 2;
+            transition: fill .15s var(--delay), stroke .15s var(--delay);
+        }
+
+        .on .node {
+            fill: var(--signal);
+            stroke: var(--signal);
+        }
+
+        text {
+            font-size: 16px;
+            text-anchor: middle;
+            dominant-baseline: central;
+            fill: var(--ink);
+        }
+
+        .one,
+        .zero {
+            transition: opacity .15s var(--delay);
+        }
+
+        .one {
+            fill: #fff;
+        }
+
+        .on .zero,
+        :not(.on)>.one {
+            opacity: 0;
+        }
+
+        .shape {
+            fill: #fff;
+            stroke: var(--ink);
+            stroke-width: 2;
+        }
+
+        .input {
+            cursor: pointer;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .input:hover .node {
+            stroke-width: 4;
+        }
+
+        .input:focus-visible .node {
+            stroke: #1c5fd4;
+            stroke-width: 5;
+        }
+
+        @keyframes travel {
+            from {
+                stroke-dashoffset: 1.1;
+            }
+        }
+
+        fieldset {
+            border: 0;
+            min-width: 0;
+            margin: 1.25em 0;
+            padding: 0;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: .4em;
+        }
+
+        .choices label {
+            position: relative;
+            padding: .5em .7em;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            background: #fff;
+            font-size: .85rem;
+            cursor: pointer;
+        }
+
+        .choices label:hover {
+            border-color: var(--signal);
+        }
+
+        .choices input {
+            position: absolute;
+            inset: 0;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .choices label:has(:checked) {
+            background: var(--signal);
+            border-color: var(--signal);
+            color: #fff;
+        }
+
+        .choices label:has(:focus-visible) {
+            outline: 3px solid #1c5fd4;
+            outline-offset: 2px;
+        }
+
+        .sr-only,
+        #why .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        address {
+            font-style: normal;
+            line-height: 1.5;
+            max-width: 23rem;
+            margin: 1.5em auto 0;
+            border: 1px solid #ccc;
+            padding: 1.25em;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        address p {
+            margin: 0;
+        }
+
+        address p+p {
+            margin-top: 1em;
+        }
+
+        /* Larger tap area without moving the text. */
+        address a {
+            display: inline-block;
+            margin: -.65em -1em;
+            padding: .65em 1em;
+        }
+
+        #logo {
+            width: 13rem;
+            margin: 0 auto;
+            color: var(--signal);
+        }
+
+        h1 {
+            margin: 1.25em 0 .5em;
+            font-size: 1.6rem;
+            line-height: 1.25;
+            text-wrap: balance;
+        }
+
+        .intro {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+            gap: 1.25em 2em;
+            margin: 2em 0;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        dt {
+            font-weight: bold;
+        }
+
+        dd {
+            margin: .2em 0 0;
+            font-size: .9rem;
+            color: #555;
+        }
+
+        a {
+            color: var(--signal);
+        }
+
+        #why {
+            margin-top: 2em;
+            line-height: 1.5;
+        }
+
+        summary {
+            width: fit-content;
+            margin: 0 auto;
+            padding: .75em 1em;
+            font-size: .9rem;
             color: #666;
+            cursor: pointer;
+        }
+
+        #why p {
+            margin: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 
 <body>
     <main>
-        <!-- <h1>NAND</h1> -->
-        <img src="logo.svg" alt="NAND">
-        <div
-            style="border: 1px solid #ccc; padding: 1em; background-color: #fff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
-            <pre>
-NAND bv
-Adolf Baeyensstraat 47
-9040 Gent
-
-VAT BE 0667.586.068
-</pre>
-        </div>
+        <svg id="logo" viewBox="0 0 562 128" role="img" aria-label="NAND">
+            <g fill="currentColor" fill-rule="evenodd">
+                <path id="n" d="M0 128V0h28l51 88V0h25v128H76L25 40v88z" />
+                <path d="M117 128 162 0h30l45 128h-28l-9.5-27h-45L145 128zM162.6 78h28.8L177 37z" />
+                <use href="#n" x="250" />
+                <path d="M392 0h48a64 64 0 0 1 0 128h-48zm25 23v82h23a41 41 0 0 0 0-82z" />
+            </g>
+            <g fill="none" stroke-width="8">
+                <path stroke="#222" d="M354 32h38M354 96h38M535 64h27" />
+                <circle stroke="currentColor" cx="518" cy="64" r="13" />
+            </g>
+        </svg>
+        <h1>From logic gates to applied cryptography</h1>
+        <p class="intro">Engineering and consulting in hardware, software and cryptography.<br>
+            Ghent, Belgium or remote.</p>
+        <dl>
+            <div>
+                <dt>Developer tooling</dt>
+                <dd>IDEs, language servers, parsers, plugins</dd>
+            </div>
+            <div>
+                <dt>Cryptography &amp; privacy</dt>
+                <dd>MPC, zero-knowledge proofs, verifiable credentials, decentralized applications, Ethereum</dd>
+            </div>
+            <div>
+                <dt>Software</dt>
+                <dd>Applications and libraries in Rust, TypeScript, Java, C and WebAssembly</dd>
+            </div>
+            <div>
+                <dt>Hardware</dt>
+                <dd>FPGA design (VHDL, SystemVerilog), hardware/software co-design, IoT, home automation</dd>
+            </div>
+            <div>
+                <dt>Infrastructure</dt>
+                <dd>Infrastructure as code, Docker, Kubernetes, CI/CD, release engineering</dd>
+            </div>
+            <div>
+                <dt>Technical leadership</dt>
+                <dd>Architecture, roadmaps, coaching engineering teams</dd>
+            </div>
+        </dl>
+        <address>
+            <p><strong>NAND bv</strong><br>Adolf Baeyensstraat 47<br>9040 Gent</p>
+            <p>VAT BE 0667.586.068</p>
+            <p><a href="mailto:info@nand.digital">info@nand.digital</a></p>
+        </address>
+        <details id="why">
+            <summary>Why NAND?</summary>
+            <p>It is the universal gate: <a href="https://en.wikipedia.org/wiki/NAND_gate">any boolean function</a>
+                can be built from NAND gates alone.</p>
+            <fieldset>
+                <legend class="sr-only">Gate to build from NAND gates</legend>
+                <div class="choices">
+                    <label><input type="radio" name="gate" value="NAND" checked>NAND</label>
+                    <label><input type="radio" name="gate" value="NOT">NOT</label>
+                    <label><input type="radio" name="gate" value="AND">AND</label>
+                    <label><input type="radio" name="gate" value="OR">OR</label>
+                    <label><input type="radio" name="gate" value="XOR">XOR</label>
+                </div>
+            </fieldset>
+            <svg viewBox="0 0 440 200" role="group" aria-label="Interactive circuit"></svg>
+            <p class="sr-only" aria-live="polite"></p>
+        </details>
     </main>
-    <footer>
-        <small>
-            <a href="https://en.wikipedia.org/wiki/NAND_gate">Any boolean function can be implemented by using a
-                combination of NAND gates.</a>
-        </small>
-    </footer>
+    <script>
+        // Each circuit uses NAND gates only.
+        // inputs: name -> y position
+        // gates:  [name, input nets, x, y, scale], in evaluation order; the last one drives the output
+        // wires:  [source net, path from source to pin]
+        // dots:   [source net, x, y] where a wire splits
+        // inX, outX: x position of the input and output circles, if not at the edges
+        const circuits = {
+            NAND: {
+                inputs: { A: 79.6, B: 120.4 },
+                gates: [['g1', 'A', 'B', 170, 100, 1.7]],
+                wires: [['A', 'M110 79.6H170'], ['B', 'M110 120.4H170']],
+                inX: 94,
+                outX: 351,
+                dots: []
+            },
+            NOT: {
+                inputs: { A: 100 },
+                gates: [['g1', 'A', 'A', 180, 100, 1.3]],
+                wires: [['A', 'M40 100H150V84.4H180'], ['A', 'M40 100H150V115.6H180']],
+                dots: [['A', 150, 100]]
+            },
+            AND: {
+                inputs: { A: 60, B: 140 },
+                gates: [['g1', 'A', 'B', 110, 100, 1.2], ['g2', 'g1', 'g1', 260, 100, 1.2]],
+                wires: [
+                    ['A', 'M40 60H80V85.6H110'], ['B', 'M40 140H80V114.4H110'],
+                    ['g1', 'M184.4 100H230V85.6H260'], ['g1', 'M184.4 100H230V114.4H260']
+                ],
+                dots: [['g1', 230, 100]]
+            },
+            OR: {
+                inputs: { A: 50, B: 150 },
+                gates: [
+                    ['g1', 'A', 'A', 110, 50, 1.2], ['g2', 'B', 'B', 110, 150, 1.2],
+                    ['g3', 'g1', 'g2', 270, 100, 1.2]
+                ],
+                wires: [
+                    ['A', 'M40 50H85V35.6H110'], ['A', 'M40 50H85V64.4H110'],
+                    ['B', 'M40 150H85V135.6H110'], ['B', 'M40 150H85V164.4H110'],
+                    ['g1', 'M184.4 50H230V85.6H270'], ['g2', 'M184.4 150H230V114.4H270']
+                ],
+                dots: [['A', 85, 50], ['B', 85, 150]]
+            },
+            XOR: {
+                inputs: { A: 33, B: 167 },
+                gates: [
+                    ['g1', 'A', 'B', 110, 100, 1], ['g2', 'A', 'g1', 205, 45, 1],
+                    ['g3', 'g1', 'B', 205, 155, 1], ['g4', 'g2', 'g3', 300, 100, 1]
+                ],
+                wires: [
+                    ['A', 'M40 33H205'], ['A', 'M40 33H85V88H110'],
+                    ['B', 'M40 167H205'], ['B', 'M40 167H85V112H110'],
+                    ['g1', 'M172 100H188V57H205'], ['g1', 'M172 100H188V143H205'],
+                    ['g2', 'M267 45H283V88H300'], ['g3', 'M267 155H283V112H300']
+                ],
+                dots: [['A', 85, 33], ['B', 85, 167], ['g1', 188, 100]]
+            }
+        };
+
+        const node = (x, y) => `<circle class="node" cx="${x}" cy="${y}" r="16"/>
+            <text class="zero" x="${x}" y="${y}">0</text><text class="one" x="${x}" y="${y}">1</text>`;
+
+        const why = document.getElementById('why');
+        const svg = why.querySelector('svg');
+        const statusText = why.querySelector('[aria-live]');
+        const state = { A: true, B: false };
+        let name;
+
+        function draw(newName) {
+            name = newName;
+            const { inputs, gates, wires, dots, inX = 24, outX = 416 } = circuits[name];
+            // A net's depth is the number of gates before it; deeper signals arrive later.
+            const depth = { A: 0, B: 0 };
+            for (const [g, p, q] of gates) depth[g] = 1 + Math.max(depth[p], depth[q]);
+            const net = (n, content) => `<g data-net="${n}" style="--delay:${depth[n] * .25}s">${content}</g>`;
+            const wire = (n, d) => net(n, `<path class="line" d="${d}"/><path class="signal" pathLength="1" d="${d}"/>`);
+
+            const [last, , , x, y, scale] = gates.at(-1);
+            const names = Object.keys(inputs);
+            svg.innerHTML =
+                wires.map(w => wire(...w)).join('') +
+                wire(last, `M${x + 62 * scale} ${y}H${outX - 16}`) + net(last, node(outX, y)) +
+                dots.map(([n, cx, cy]) => net(n, `<circle class="node" cx="${cx}" cy="${cy}" r="3.5"/>`)).join('') +
+                gates.map(([, , , gx, gy, s]) => `<g transform="translate(${gx} ${gy}) scale(${s})">
+                    <path class="shape" vector-effect="non-scaling-stroke" d="M0-24h28a24 24 0 0 1 0 48h-28z"/>
+                    <circle class="shape" vector-effect="non-scaling-stroke" cx="57" r="5"/>
+                    <text x="25" style="font-size:12px">NAND</text></g>`).join('') +
+                names.map((n, i) => `<g class="input" data-net="${n}" data-input="${n}" style="--delay:0s"
+                    role="switch" tabindex="0" aria-label="Input ${n}">
+                    <rect x="${inX - 24}" y="${i * 100}" width="80" height="${200 / names.length}" fill="transparent"/>
+                    ${node(inX, inputs[n])}</g>`).join('');
+            update();
+        }
+
+        function update() {
+            const { inputs, gates } = circuits[name];
+            const value = { ...state };
+            for (const [g, p, q] of gates) value[g] = !(value[p] && value[q]);
+            for (const el of svg.querySelectorAll('[data-net]')) el.classList.toggle('on', value[el.dataset.net]);
+            for (const el of svg.querySelectorAll('[data-input]')) el.setAttribute('aria-checked', state[el.dataset.input]);
+            const shown = Object.keys(inputs).map(n => `${n} is ${+state[n]}`).join(', ');
+            statusText.textContent = `${name}: ${shown}, output is ${+value[gates.at(-1)[0]]}`;
+        }
+
+        function toggle(e) {
+            const input = e.target.closest('[data-input]');
+            if (!input) return;
+            state[input.dataset.input] = !state[input.dataset.input];
+            update();
+        }
+
+        svg.addEventListener('click', toggle);
+        svg.addEventListener('keydown', e => {
+            if (e.key !== ' ' && e.key !== 'Enter') return;
+            e.preventDefault();
+            if (!e.repeat) toggle(e);
+        });
+
+        const select = () => draw(why.querySelector(':checked').value);
+        why.querySelector('fieldset').addEventListener('change', select);
+        // Draw when opened, so the signal animation plays in view.
+        why.addEventListener('toggle', () => why.open && select());
+    </script>
 </body>
 
 </html>

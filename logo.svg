@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="103pt" height="59pt" viewBox="115 171 103 59"><defs><marker id="a" color="#000" markerHeight="14" markerUnits="strokeWidth" markerWidth="14" orient="auto" overflow="visible" viewBox="-13 -7 14 14"><circle cx="-5.571" r="5.571" fill="none" stroke="currentColor"/></marker></defs><g fill="none"><path fill="#fff" d="M144.161 218.323h18.75c9.375 0 18.75-4.5 18.75-18s-9.375-18-18.75-18h-18.75Z"/><path stroke="#000" stroke-linecap="round" stroke-linejoin="round" d="M144.161 218.323h18.75c9.375 0 18.75-4.5 18.75-18s-9.375-18-18.75-18h-18.75Z"/><text fill="#000" transform="translate(149.161 194.823)"><tspan x=".999" y="9" font-family="Helvetica" font-size="9" font-weight="500" textLength="25.501">NAND</tspan></text><path stroke="#000" marker-start="url(#a)" d="M193.304 200.323h10.857"/><path stroke="#000" d="m129.161 191.323 14.5.051M129.161 209.323h15"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" color="#0b7a63" viewBox="0 0 562 128" role="img" aria-label="NAND">
+            <g fill="currentColor" fill-rule="evenodd">
+                <path id="n" d="M0 128V0h28l51 88V0h25v128H76L25 40v88z" />
+                <path d="M117 128 162 0h30l45 128h-28l-9.5-27h-45L145 128zM162.6 78h28.8L177 37z" />
+                <use href="#n" x="250" />
+                <path d="M392 0h48a64 64 0 0 1 0 128h-48zm25 23v82h23a41 41 0 0 0 0-82z" />
+            </g>
+            <g fill="none" stroke-width="8">
+                <path stroke="#222" d="M354 32h38M354 96h38M535 64h27" />
+                <circle stroke="currentColor" cx="518" cy="64" r="13" />
+            </g>
+        </svg>
